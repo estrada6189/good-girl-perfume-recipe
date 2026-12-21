@@ -1,17 +1,29 @@
 #!/usr/bin/env python3
 """Good Girl, Inspired: A Kitchen Perfumery Recipe — make.fun entry.
 
-Writes one short DIY perfume recipe (1000 characters or fewer), built only
-from the public Good Girl notes, to entry.txt.
-
-The recipe is a 20.00g batch at 20% fragrance: 4.00g of notes in
-16.00g perfumer's alcohol. Every gram amount in the text is cross-checked
-against NOTE_GRAMS below, so the printed recipe can never drift from the
-validated formula.
+Writes a 20.00g inspired-by perfume recipe (20% EDP) to entry.txt.
+Only the seven public Good Girl notes are used: almond, coffee,
+tuberose, jasmine sambac, tonka bean, cacao and vanilla. The printed
+recipe stays under the 1000-character gate and every gram amount in it
+is checked against the formula table below before anything is written.
 """
 
 import os
 from pathlib import Path
+
+# (note, grams) in the order the recipe lists them.
+NOTES = [
+    ("Almond", 0.40),
+    ("Coffee", 0.30),
+    ("Tuberose", 0.60),
+    ("Jasmine sambac", 0.50),
+    ("Tonka bean", 0.60),
+    ("Cacao", 0.40),
+    ("Vanilla", 1.20),
+]
+CARRIER_GRAMS = 16.00  # perfumer's alcohol; a carrier, not a note
+BATCH_GRAMS = 20.00
+FRAGRANCE_GRAMS = 4.00  # 20% of the batch
 
 RECIPE = """Good Girl, Inspired - 20g Kitchen Perfume (20% EDP)
 
@@ -33,42 +45,35 @@ Cure: Store cool and dark for 14 days (best at 21 days). Shake 5 seconds daily f
 
 Patch test: Spray once on the inner elbow and wait 24 hours. Use only if there is no itching, redness or burning; stop if irritation occurs. Never spray on broken skin."""
 
-# Grams per public note, in recipe order. Carrier is not a note.
-NOTE_GRAMS = {
-    "Almond": 0.40,
-    "Coffee": 0.30,
-    "Tuberose": 0.60,
-    "Jasmine sambac": 0.50,
-    "Tonka bean": 0.60,
-    "Cacao": 0.40,
-    "Vanilla": 1.20,
-}
-CARRIER_GRAMS = 16.00  # perfumer's alcohol
-
 
 def validate_recipe() -> None:
-    """Fail loudly if the printed recipe drifts from the formula.
+    """Refuse to write a recipe that drifted from the formula.
 
-    Checks the gate length, every note's gram line, the 4.00g fragrance
-    total (20% of the 20.00g batch), the batch total with carrier, and
-    that curing time and patch-test safety are both stated.
+    The gate is 1-1000 characters. Each note must appear with its exact
+    gram amount, the notes must sum to 4.00g, notes plus carrier must
+    sum to the 20.00g batch, and the text must state both a curing time
+    and patch-test safety.
     """
-    assert RECIPE.strip(), "RECIPE must not be blank"
-    assert 1 <= len(RECIPE) <= 1000, f"RECIPE must be 1-1000 chars, got {len(RECIPE)}"
-    for note, grams in NOTE_GRAMS.items():
-        assert f"{note} {grams:.2f}g" in RECIPE, f"missing gram line for {note}"
-    fragrance_total = round(sum(NOTE_GRAMS.values()), 2)
-    assert fragrance_total == 4.00, f"fragrance must total 4.00g, got {fragrance_total}"
-    batch_total = fragrance_total + CARRIER_GRAMS
-    assert batch_total == 20.00, "batch must total 20.00g"
-    assert round(fragrance_total / batch_total, 2) == 0.20, "must stay a 20% EDP"
-    assert "Patch test" in RECIPE and "24 hours" in RECIPE, "patch-test safety required"
-    assert "14 days" in RECIPE, "curing time required"
+    if not RECIPE.strip():
+        raise AssertionError("RECIPE must not be blank")
+    if not 1 <= len(RECIPE) <= 1000:
+        raise AssertionError(f"RECIPE must be 1-1000 chars, got {len(RECIPE)}")
+    for note, grams in NOTES:
+        if f"{note} {grams:.2f}g" not in RECIPE:
+            raise AssertionError(f"missing gram line for {note}")
+    fragrance = round(sum(grams for _, grams in NOTES), 2)
+    if fragrance != FRAGRANCE_GRAMS:
+        raise AssertionError(f"fragrance must total {FRAGRANCE_GRAMS}g, got {fragrance}")
+    if fragrance + CARRIER_GRAMS != BATCH_GRAMS:
+        raise AssertionError(f"batch must total {BATCH_GRAMS}g")
+    if "14 days" not in RECIPE:
+        raise AssertionError("curing time required")
+    if "Patch test" not in RECIPE or "24 hours" not in RECIPE:
+        raise AssertionError("patch-test safety required")
 
 
 def main() -> None:
     validate_recipe()
-
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "entry.txt").write_text(RECIPE, encoding="utf-8")

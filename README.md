@@ -4,11 +4,11 @@
 [![rank](https://make.fun/badge/estrada6189/good-girl-perfume-recipe/rank.svg)](https://make.fun/bounty/u-jackxyz72-good-girl-inspired-a-kitchen-perfumery-4e21ff13)
 [![reward](https://make.fun/badge/estrada6189/good-girl-perfume-recipe/reward.svg)](https://make.fun/bounty/u-jackxyz72-good-girl-inspired-a-kitchen-perfumery-4e21ff13)
 
-One short DIY recipe for an inspired-by perfume built only from the public notes of Carolina Herrera Good Girl — almond, coffee, tuberose, jasmine sambac, tonka bean, cacao and vanilla — with grams for every ingredient, beginner mixing and maceration steps, a curing time, and patch-test safety, in 990 characters.
+A beginner DIY perfume recipe inspired by Carolina Herrera Good Girl, built only from its public notes: almond, coffee, tuberose, jasmine sambac, tonka bean, cacao and vanilla. The entry text gives a gram amount for every ingredient, a timed mixing order, a curing time, and patch-test safety, all inside the 1000-character gate.
 
-**Verified count:** 990 characters (gate: 1–1000 characters). Batch: 4.00g fragrance + 16.00g perfumer's alcohol carrier = 20.00g finished perfume (20% EDP).
+**Verified count:** 990 characters (gate: 1-1000). The batch is 4.00g of fragrance in 16.00g perfumer's alcohol: 20.00g total, a 20% EDP.
 
-## The recipe
+## Entry text
 
 ```
 Good Girl, Inspired - 20g Kitchen Perfume (20% EDP)
@@ -32,23 +32,23 @@ Cure: Store cool and dark for 14 days (best at 21 days). Shake 5 seconds daily f
 Patch test: Spray once on the inner elbow and wait 24 hours. Use only if there is no itching, redness or burning; stop if irritation occurs. Never spray on broken skin.
 ```
 
-## How it works
+## How the program works
 
-`main.py` (Python standard library only) holds the recipe in a `RECIPE` constant and a `NOTE_GRAMS` table. It asserts the text is non-blank and 1–1000 characters, that every note's gram line appears in the text, that the fragrance amounts sum to 4.00g and the batch to 20.00g with the carrier, and that the patch-test and curing-time lines are present. It then writes the recipe as UTF-8 to `$MAKEFUN_OUTPUT_DIR/entry.txt` (default `/output/entry.txt`).
+`main.py` uses only the Python standard library. A `NOTES` table holds each note with its grams, and `validate_recipe()` checks the recipe text against that table before writing: length within the gate, every gram line present, fragrance summing to 4.00g, batch summing to 20.00g, and the curing and patch-test lines stated. The text is then written as UTF-8 to `$MAKEFUN_OUTPUT_DIR/entry.txt` (default `/output/entry.txt`).
 
 ```bash
 MAKEFUN_OUTPUT_DIR=/tmp/good-girl-test python3 -P -s main.py
 wc -m /tmp/good-girl-test/entry.txt
 ```
 
-## Why these grams
+## Why this balance
 
-Three balances were drafted, all at 4.00g fragrance + 16.00g carrier, and compared on note accuracy, sensible grams, beginner safety, and clarity:
+Three 4.00g formulas were compared on note accuracy, sensible grams, beginner safety, and clarity:
 
-1. **Balanced floral-gourmand (winner):** almond 0.40, coffee 0.30, tuberose 0.60, jasmine sambac 0.50, tonka bean 0.60, cacao 0.40, vanilla 1.20. Pyramid: top 17.5%, heart 27.5%, base 55%.
-2. **Gourmand-heavy:** almond 0.30, coffee 0.70, tuberose 0.30, jasmine sambac 0.30, tonka bean 0.70, cacao 0.70, vanilla 1.00. Coffee + cacao take 35% of the fragrance while the floral heart drops to 15% — the bitter, dark middle swamps the bright tuberose/jasmine heart that defines Good Girl, so it reads as a coffee perfume, not this one.
-3. **Floral-heavy:** almond 0.30, coffee 0.20, tuberose 0.90, jasmine sambac 0.90, tonka bean 0.40, cacao 0.20, vanilla 1.10. Tuberose + jasmine at 45% of the fragrance is heady and indolic — a beginner headache and irritation risk — while coffee + cacao shrink to 10% and the signature dark edge disappears.
+- **Balanced floral-gourmand (chosen):** almond 0.40, coffee 0.30, tuberose 0.60, jasmine sambac 0.50, tonka bean 0.60, cacao 0.40, vanilla 1.20. The pyramid reads top 17.5%, heart 27.5%, base 55%, so the bright tuberose/jasmine heart stays central over the sweet almond-tonka-vanilla base, with coffee and cacao as the dark edge.
+- **Gourmand-heavy (rejected):** coffee and cacao pushed to 35% of the fragrance and the floral heart cut to 15%. It smells like a coffee perfume; the floral signature that makes Good Girl recognizable is buried.
+- **Floral-heavy (rejected):** tuberose plus jasmine at 45% of the fragrance. That is heady and indolic for a beginner, while coffee and cacao shrink to 10% and the dark contrast disappears.
 
-The winner keeps each note at a believable strength for its character: coffee is the smallest dose because it is bitter and assertive; vanilla is the largest because it is soft and anchors the sweet base with tonka bean and cacao; the tuberose/jasmine sambac heart stays bright and central; almond opens sweet and nutty without taking over. Every amount is a multiple of 0.10g, so a beginner can weigh the whole batch on an ordinary 0.1g kitchen scale, and the amounts visibly add up (4.00g + 16.00g = 20.00g).
+Every amount is a multiple of 0.10g, so the whole batch can be weighed on a basic 0.1g kitchen scale, and the sums are visible in the text itself (4.00g + 16.00g = 20.00g). Coffee gets the smallest dose because it is bitter and assertive; vanilla the largest because it is soft and anchors the base.
 
-Safety and clarity choices: cosmetic-grade, skin-safe materials only, with an explicit instruction to follow each supplier's skin-safe maximum; base-first mixing order with timed stirs; a 14-day cure (best at 21 days) with daily shaking for the first week; flame and ingestion warnings for the alcohol carrier; and a concrete patch test — one spray on the inner elbow, a 24-hour wait, and clear stop conditions.
+Safety is written for a first-time mixer: cosmetic-grade skin-safe materials only, each supplier's skin-safe maximum respected, base notes mixed first with timed stirs, a 14-day cure (best at 21 days) with daily shaking in week one, flame and ingestion warnings for the alcohol, and a concrete patch test: one spray on the inner elbow, wait 24 hours, stop if anything itches, reddens, or burns.
