@@ -46,16 +46,28 @@ NOTE_GRAMS = {
 CARRIER_GRAMS = 16.00  # perfumer's alcohol
 
 
-def main() -> None:
+def validate_recipe() -> None:
+    """Fail loudly if the printed recipe drifts from the formula.
+
+    Checks the gate length, every note's gram line, the 4.00g fragrance
+    total (20% of the 20.00g batch), the batch total with carrier, and
+    that curing time and patch-test safety are both stated.
+    """
     assert RECIPE.strip(), "RECIPE must not be blank"
     assert 1 <= len(RECIPE) <= 1000, f"RECIPE must be 1-1000 chars, got {len(RECIPE)}"
     for note, grams in NOTE_GRAMS.items():
         assert f"{note} {grams:.2f}g" in RECIPE, f"missing gram line for {note}"
     fragrance_total = round(sum(NOTE_GRAMS.values()), 2)
     assert fragrance_total == 4.00, f"fragrance must total 4.00g, got {fragrance_total}"
-    assert fragrance_total + CARRIER_GRAMS == 20.00, "batch must total 20.00g"
+    batch_total = fragrance_total + CARRIER_GRAMS
+    assert batch_total == 20.00, "batch must total 20.00g"
+    assert round(fragrance_total / batch_total, 2) == 0.20, "must stay a 20% EDP"
     assert "Patch test" in RECIPE and "24 hours" in RECIPE, "patch-test safety required"
     assert "14 days" in RECIPE, "curing time required"
+
+
+def main() -> None:
+    validate_recipe()
 
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
