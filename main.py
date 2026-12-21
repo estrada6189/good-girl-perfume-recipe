@@ -3,6 +3,11 @@
 
 Writes one short DIY perfume recipe (1000 characters or fewer), built only
 from the public Good Girl notes, to entry.txt.
+
+The recipe is a 20.00g batch at 20% fragrance: 4.00g of notes in
+16.00g perfumer's alcohol. Every gram amount in the text is cross-checked
+against NOTE_GRAMS below, so the printed recipe can never drift from the
+validated formula.
 """
 
 import os
